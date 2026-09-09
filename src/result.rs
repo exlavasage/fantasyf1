@@ -25,6 +25,7 @@ enum DriverId {
     Colapinto = 20,
     Bottas = 21,
     Perez = 22,
+    Tsunoda = 23,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -65,6 +66,7 @@ impl std::str::FromStr for DriverId {
             "Colapinto" => Ok(DriverId::Colapinto),
             "Bottas" => Ok(DriverId::Bottas),
             "Perez" => Ok(DriverId::Perez),
+            "Tsunoda" => Ok(DriverId::Tsunoda),
             _ => Err(ParseDriverIdError),
         }
     }
@@ -76,7 +78,7 @@ pub struct RaceResults {
 
 impl RaceResults {
     pub fn new(race: &Race) -> Self {
-        let gone = [];
+        let gone = ["Hadjar"];
         let mut race = race.clone();
 
         race.results

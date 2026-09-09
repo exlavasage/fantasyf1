@@ -66,6 +66,7 @@ static SCORE_ROOKIES: LazyLock<HashMap<String, bool>> = LazyLock::new(|| {
     s.insert("Colapinto".to_string(), false);
     s.insert("Perez".to_string(), false);
     s.insert("Bottas".to_string(), false);
+    s.insert("Tsunoda".to_string(), false);
 
     s
 });

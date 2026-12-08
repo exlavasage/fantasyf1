@@ -26,20 +26,7 @@ impl RaceResults {
     }
 
     fn print_results(results: &[RaceResult]) {
-        println!("Driver     \tPosition\tScore\tP10");
-        println!("-------------------------------------------");
-        for result in results {
-            println!(
-                "{driver:12}\t{position:8}\t{score}\t{p10}",
-                driver = result.driver.get_name(),
-                position = result
-                    .get_position()
-                    .map(|p| p.to_string())
-                    .unwrap_or(format!("\t{}({})", result.position, result.position_text)),
-                score = score::to_score(result),
-                p10 = score::tenth_score(result),
-            );
-        }
+        println!("{}", format_results(results));
     }
 
     pub fn print_race_results(&self) {
@@ -52,6 +39,60 @@ impl RaceResults {
         println!("Race Results");
         RaceResults::print_results(&self.race.results);
     }
+}
+
+fn format_results(results: &[RaceResult]) -> String {
+    let driver_names = results
+        .iter()
+        .map(|result| result.driver.get_name())
+        .collect::<Vec<_>>();
+    let positions = results.iter().map(format_position).collect::<Vec<_>>();
+    let scores = results
+        .iter()
+        .map(|result| score::to_score(result).to_string())
+        .collect::<Vec<_>>();
+    let tenth_scores = results
+        .iter()
+        .map(|result| score::tenth_score(result).to_string())
+        .collect::<Vec<_>>();
+
+    [
+        format_labeled_row("Driver", driver_names),
+        format_labeled_row("Position", positions),
+        format_labeled_row("Score", scores),
+        format_labeled_row("P10", tenth_scores),
+    ]
+    .join("\n")
+}
+
+fn format_position(result: &RaceResult) -> String {
+    match result.get_position() {
+        Some(position) => position.to_string(),
+        None if result.position_text.is_empty() => result.position.clone(),
+        None => format!("{} ({})", result.position, result.position_text),
+    }
+}
+
+fn format_labeled_row(label: &str, values: Vec<String>) -> String {
+    format!(
+        "{label:10} {}",
+        values
+            .into_iter()
+            .map(escape_csv_field)
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+
+fn escape_csv_field(field: String) -> String {
+    if !field
+        .chars()
+        .any(|character| matches!(character, ',' | '"' | '\n' | '\r'))
+    {
+        return field;
+    }
+
+    format!("\"{}\"", field.replace('"', "\"\""))
 }
 
 pub fn print_results(race: &Race) -> Result<()> {
@@ -156,6 +197,30 @@ mod tests {
         assert_eq!(ordered[0].constructor.name, "Retired");
         assert_eq!(ordered[1].driver.get_name(), "Norris");
         assert_eq!(ordered[1].get_position(), Some(1));
+    }
+
+    #[test]
+    fn formats_results_as_driver_columns_for_pasting() {
+        let mut norris = RaceResult::retired("Norris");
+        norris.position = "1".to_owned();
+        norris.position_text = "1".to_owned();
+        let results = [RaceResult::retired("Piastri"), norris];
+
+        assert_eq!(
+            format_results(&results),
+            "Driver: Piastri,Norris\nPosition: R,1\nScore: 0,0\nP10: 0,5"
+        );
+    }
+
+    #[test]
+    fn quotes_csv_fields_when_needed() {
+        assert_eq!(
+            format_labeled_row(
+                "Driver",
+                vec!["Doe, Jr.".to_owned(), "A \"quote\"".to_owned()]
+            ),
+            "Driver: \"Doe, Jr.\",\"A \"\"quote\"\"\""
+        );
     }
 
     #[test]

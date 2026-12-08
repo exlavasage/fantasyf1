@@ -42,6 +42,8 @@ static SCORE_ROOKIES: LazyLock<HashMap<String, bool>> = LazyLock::new(|| {
 
     // Known rookies
     s.insert("Lindblad".to_string(), true);
+    s.insert("Hirakawa".to_string(), true);
+    s.insert("Camara".to_string(), true);
 
     // known returning
     s.insert("Piastri".to_string(), false);
@@ -67,7 +69,6 @@ static SCORE_ROOKIES: LazyLock<HashMap<String, bool>> = LazyLock::new(|| {
     s.insert("Perez".to_string(), false);
     s.insert("Bottas".to_string(), false);
     s.insert("Tsunoda".to_string(), false);
-
     s
 });
 

@@ -63,7 +63,7 @@ async fn main() {
                 .expect("Failed to get results");
 
             println!("Score for: {}", race.race_name);
-            result::print_results(&race);
+            result::print_results(&race).expect("Failed to print results");
         }
     }
 }
